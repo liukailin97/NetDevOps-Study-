@@ -1,0 +1,80 @@
+import telnetlib
+import time
+
+host = '192.168.50.53'
+username = 'pj258'
+password = 'pujv.NET#258'
+timeout = 10
+
+try:
+    tn = telnetlib.Telnet(host, 23, timeout)
+    print("✅ 连接成功")
+
+    tn.read_until(b"Username:", timeout)
+    tn.write(username.encode() + b"\n")
+
+    tn.read_until(b"Password:", timeout)
+    tn.write(password.encode() + b"\n")
+
+    # 华为用户视图提示符 <xxx>
+    tn.read_until(b">", timeout)
+    print("✅ 登录成功，进入用户视图")
+
+    # 关闭分页（关键，防止----More----卡住）
+    tn.write(b"screen-length 0 temporary\n")
+    tn.read_until(b">", timeout)
+    print("✅ 关闭分页完成")
+
+    # 查看路由表
+    tn.write(b"display ip routing-table\n")
+    output_raw = tn.read_until(b">", timeout)
+    result = output_raw.decode('utf-8', errors='ignore')
+    print("====华为路由表输出====")
+    print(result)
+
+    tn.write(b"quit\n")
+    tn.close()
+
+except Exception as e:
+    print(f"❌ 异常：{e}")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import  paramiko
+import  time
+
+host = '192.168.50.53'
+username = 'pj258'
+password = 'pujv.NET#258'
+
+ssh_client = paramiko.SSHClient()
+ssh_client.set_missing_host_key_policy(paramiko.AutoAddPolicy)
+ssh_client.connect(hostname=host,username=username,password=password)
+print('connect success!')
+command = ssh_client.invoke_shell()
+command.send('sys')
+command.send('int loo100 \n')
+command.send('ip add 10.10.10.10 32 \n')
+command.send('dis ip int brief \n')
+time.sleep(2)
+output = command.recv(65535)
+print(output.decode("ascii"))
+ssh_client.close()
